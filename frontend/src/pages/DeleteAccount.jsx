@@ -6,6 +6,7 @@ import { rememberReturnTo, useAuth } from '../lib/auth.jsx';
 import { useUI } from '../lib/ui.jsx';
 import { formData } from '../lib/util.js';
 import { Empty, PasswordField } from '../components/common.jsx';
+import { CircleCheck, LogIn, Trash2 } from 'lucide-react';
 
 /** Password re-entry plus an on-screen "are you sure"; shared by Profile and the public page. */
 export function DeleteForm({ onDeleted }) {
@@ -26,7 +27,7 @@ export function DeleteForm({ onDeleted }) {
             <p className="small">{t('ui.profile.deleteHelp')}</p>
             <form onSubmit={submit} noValidate>
                 <PasswordField id="del-password" name="password" autoComplete="current-password" label={t('ui.profile.deleteConfirm')} errors={errors} />
-                <button className="btn danger solid block" type="submit">🗑️ {t('ui.profile.delete')}</button>
+                <button className="btn danger solid block" type="submit"><Trash2 size={18} />{t('ui.profile.delete')}</button>
             </form>
         </>
     );
@@ -34,7 +35,7 @@ export function DeleteForm({ onDeleted }) {
 
 export function Deleted() {
     const { t } = useI18n();
-    return <Empty icon="👋"><h2>{t('ui.profile.deleted')}</h2></Empty>;
+    return <Empty icon={CircleCheck}><h2>{t('ui.profile.deleted')}</h2></Empty>;
 }
 
 /** Public page for Google Play's "account deletion URL" requirement. */
@@ -45,12 +46,12 @@ export default function DeleteAccount() {
     if (deleted) return <Deleted />;
     return (
         <div className="card prose" style={{ margin: '0 auto' }}>
-            <h1>🗑️ {t('ui.deletePage.title')}</h1>
+            <h1>{t('ui.deletePage.title')}</h1>
             <p>{t('ui.deletePage.intro')}</p>
             <p>{t('ui.deletePage.what')}</p>
             {loggedIn
                 ? <DeleteForm onDeleted={() => { signOut(); setDeleted(true); }} />
-                : <Link className="btn primary" to="/login" onClick={() => rememberReturnTo('/delete-account')}>👤 {t('ui.deletePage.login')}</Link>}
+                : <Link className="btn primary" to="/login" onClick={() => rememberReturnTo('/delete-account')}><LogIn size={18} />{t('ui.deletePage.login')}</Link>}
         </div>
     );
 }

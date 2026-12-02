@@ -1,20 +1,26 @@
-// Small shared helpers and the visual vocabulary (icons, status colours).
+// Small shared helpers and the visual vocabulary (photos, status icons and colours).
+import { Ban, CircleCheck, CircleX, Clock, CreditCard, Flag, Hourglass, Inbox, Star } from 'lucide-react';
 
 export const HOME = { lat: 30.4384, lng: 77.6245 }; // Paonta Sahib, the default map centre
 
-export const ICONS = {
-    TRACTOR: '🚜', ROTAVATOR: '⚙️', CULTIVATOR: '🔱', PLOUGH: '🐂', SEED_DRILL: '🌱', HARVESTER: '🌾',
-    THRESHER: '🌀', SPRAYER: '💦', WATER_PUMP: '🚰', POWER_TILLER: '🛞', TROLLEY: '🛻', OTHER: '🔧',
+// Photos for each machine type: shown on category tiles and when an owner has not uploaded a photo.
+const PHOTO_FILES = {
+    TRACTOR: 'tractor', ROTAVATOR: 'rotavator', CULTIVATOR: 'cultivator', PLOUGH: 'plough',
+    SEED_DRILL: 'seed-drill', HARVESTER: 'harvester', THRESHER: 'thresher', SPRAYER: 'sprayer',
+    WATER_PUMP: 'water-pump', POWER_TILLER: 'power-tiller', TROLLEY: 'trolley', OTHER: 'other',
 };
 
+export const categoryPhoto = (category) => `/img/equipment/${PHOTO_FILES[category] || 'other'}.jpg`;
+
+/** Booking status -> [icon, colour]. Colour and icon together, so the status reads without words. */
 export const STATUS = {
-    AWAITING_PAYMENT: ['💳', 'amber'], REQUESTED: ['⏳', 'amber'], CONFIRMED: ['✅', 'green'],
-    REJECTED: ['❌', 'red'], CANCELLED: ['🚫', 'grey'], COMPLETED: ['🏁', 'blue'], EXPIRED: ['⌛', 'grey'],
+    AWAITING_PAYMENT: [CreditCard, 'amber'], REQUESTED: [Clock, 'amber'], CONFIRMED: [CircleCheck, 'green'],
+    REJECTED: [CircleX, 'red'], CANCELLED: [Ban, 'grey'], COMPLETED: [Flag, 'blue'], EXPIRED: [Hourglass, 'grey'],
 };
 
 export const NOTIFICATION_ICONS = {
-    BOOKING_REQUESTED: '📥', BOOKING_CONFIRMED: '✅', BOOKING_REJECTED: '❌',
-    BOOKING_CANCELLED: '🚫', BOOKING_COMPLETED: '⭐', BOOKING_EXPIRED: '⌛',
+    BOOKING_REQUESTED: [Inbox, 'amber'], BOOKING_CONFIRMED: [CircleCheck, 'green'], BOOKING_REJECTED: [CircleX, 'red'],
+    BOOKING_CANCELLED: [Ban, 'grey'], BOOKING_COMPLETED: [Star, 'blue'], BOOKING_EXPIRED: [Hourglass, 'grey'],
 };
 
 export const MAX_DAYS = 30;

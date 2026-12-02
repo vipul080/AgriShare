@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { LayoutGrid, List, LocateFixed, Map as MapIcon, MapPin, Search, SearchX } from 'lucide-react';
 import { Circle, Marker, Popup } from 'react-leaflet';
 import { get } from '../lib/api.js';
 import { useI18n } from '../lib/i18n.jsx';
 import { useUI } from '../lib/ui.jsx';
 import { useData } from '../lib/data.jsx';
-import { HOME, ICONS, locate } from '../lib/util.js';
-import { EquipmentCard, Empty, SpeakButton } from '../components/common.jsx';
+import { categoryPhoto, HOME, locate } from '../lib/util.js';
+import { EquipmentCard, Empty, Loading, SpeakButton } from '../components/common.jsx';
 import { BaseMap, FitTo } from '../components/maps.jsx';
 
 // Kept outside the component so the farmer's filters survive going to a machine and back.
@@ -16,7 +17,9 @@ export default function Browse() {
     const { t, money } = useI18n();
     const ui = useUI();
     const { categories } = useData();
-    const [s, setS] = useState(() => ({ ...saved }));
+    const [params] = useSearchParams();
+    // a machine-type tile on the home page links here with ?category=
+    const [s, setS] = useState(() => ({ ...saved, ...(params.get('category') ? { category: params.get('category') } : {}) }));
     const [qInput, setQInput] = useState(saved.q);
     const [items, setItems] = useState(null);
     const [finding, setFinding] = useState(false);
@@ -74,45 +77,53 @@ export default function Browse() {
 
             <div className="cat-strip">
                 <button type="button" className={`cat-tile${s.category ? '' : ' active'}`} onClick={() => update({ category: '' })}>
-                    <span className="emoji">🧰</span>{t('ui.browse.all')}
+                    <span className="cat-img all"><LayoutGrid size={22} /></span>{t('ui.browse.all')}
                 </button>
                 {categories.map((c) => (
                     <button type="button" key={c} className={`cat-tile${c === s.category ? ' active' : ''}`} onClick={() => update({ category: c })}>
-                        <span className="emoji">{ICONS[c]}</span>{t(`ui.category.${c}`)}
+                        <span className="cat-img"><img src={categoryPhoto(c)} alt="" loading="lazy" /></span>{t(`ui.category.${c}`)}
                     </button>
                 ))}
             </div>
 
-            <div className="card" style={{ marginBottom: 12 }}>
-                <div className="row" style={{ marginBottom: 10 }}>
-                    {located
-                        ? <span className="dist">📍 {t('ui.browse.nearYou')}</span>
-                        : <button type="button" className="btn primary block" onClick={() => findMe(false)}>📍 {t('ui.browse.useLocation')}</button>}
-                </div>
-                <div className="chips scroll">
-                    {[5, 10, 25, 50].map((km) => (
-                        <button type="button" key={km} className={`chip${km === s.radiusKm ? ' active' : ''}`}
-                            onClick={() => { update({ radiusKm: km }); if (!located) findMe(false); }}>
-                            📍 {t('ui.browse.km', { n: km })}
-                        </button>
-                    ))}
-                </div>
-                <form className="row" style={{ marginTop: 10 }} onSubmit={(e) => { e.preventDefault(); update({ q: qInput.trim() }); }}>
-                    <input type="search" value={qInput} onChange={(e) => setQInput(e.target.value)}
-                        placeholder={`🔍 ${t('ui.browse.searchPlaceholder')}`} style={{ flex: 1, minWidth: 0 }} />
-                    <button className="btn" type="submit">{t('ui.browse.searchButton')}</button>
+            <div className="card filter-card">
+                <form className="search-row" onSubmit={(e) => { e.preventDefault(); update({ q: qInput.trim() }); }}>
+                    <div className="input-icon">
+                        <Search size={18} />
+                        <input type="search" value={qInput} onChange={(e) => setQInput(e.target.value)}
+                            placeholder={t('ui.browse.searchPlaceholder')} aria-label={t('ui.browse.searchPlaceholder')} />
+                    </div>
+                    <button className="btn primary" type="submit">{t('ui.browse.searchButton')}</button>
                 </form>
+                <div className="filter-row">
+                    {located
+                        ? <span className="located"><LocateFixed size={16} />{t('ui.browse.nearYou')}</span>
+                        : <button type="button" className="btn soft" onClick={() => findMe(false)}><LocateFixed size={18} />{t('ui.browse.useLocation')}</button>}
+                    <div className="chips scroll">
+                        {[5, 10, 25, 50].map((km) => (
+                            <button type="button" key={km} className={`chip${km === s.radiusKm ? ' active' : ''}`}
+                                onClick={() => { update({ radiusKm: km }); if (!located) findMe(false); }}>
+                                <MapPin size={14} />{t('ui.browse.km', { n: km })}
+                            </button>
+                        ))}
+                    </div>
+                </div>
             </div>
 
-            <div className="row" style={{ marginBottom: 10 }}>
-                <p className="muted" style={{ margin: 0, flex: 1 }}>{summary}</p>
-                <button type="button" className="btn small" onClick={() => update({ showMap: !s.showMap })}>
-                    {s.showMap ? `📋 ${t('ui.browse.showList')}` : `🗺️ ${t('ui.browse.showMap')}`}
-                </button>
+            <div className="results-bar">
+                <p className="muted">{summary}</p>
+                <div className="seg" role="group">
+                    <button type="button" className={s.showMap ? '' : 'active'} onClick={() => update({ showMap: false })}>
+                        <List size={16} />{t('ui.browse.showList')}
+                    </button>
+                    <button type="button" className={s.showMap ? 'active' : ''} onClick={() => update({ showMap: true })}>
+                        <MapIcon size={16} />{t('ui.browse.showMap')}
+                    </button>
+                </div>
             </div>
 
             {s.showMap && (
-                <div style={{ marginBottom: 12 }}>
+                <div className="map-wrap">
                     <BaseMap center={located ? s : HOME} zoom={located ? 11 : 10}>
                         {(items || []).map((e) => (
                             <Marker key={e.id} position={[e.latitude, e.longitude]}>
@@ -124,7 +135,7 @@ export default function Browse() {
                             </Marker>
                         ))}
                         {located && <Circle center={[s.lat, s.lng]} radius={s.radiusKm * 1000}
-                            pathOptions={{ color: '#2f6b3a', weight: 2, fillOpacity: 0.05 }} />}
+                            pathOptions={{ color: '#1d6b45', weight: 2, fillOpacity: 0.06 }} />}
                         <FitTo points={(items || []).map((e) => [e.latitude, e.longitude])}
                             circle={located ? { lat: s.lat, lng: s.lng, radiusM: s.radiusKm * 1000 } : null} />
                     </BaseMap>
@@ -132,10 +143,10 @@ export default function Browse() {
             )}
 
             {items == null
-                ? <div className="loading">{t('ui.common.loading')}</div>
+                ? <Loading />
                 : items.length
                     ? <div className="grid cards">{items.map((e) => <EquipmentCard key={e.id} e={e} />)}</div>
-                    : <Empty icon="🔍">{t('ui.browse.empty')}</Empty>}
+                    : <Empty icon={SearchX}>{t('ui.browse.empty')}</Empty>}
         </>
     );
 }

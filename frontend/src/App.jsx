@@ -6,6 +6,8 @@ import { rememberReturnTo, useAuth } from './lib/auth.jsx';
 import { useUI } from './lib/ui.jsx';
 import { useData } from './lib/data.jsx';
 import { stopSpeaking } from './lib/util.js';
+import { CalendarDays, Globe, House, LogIn, Search, UserRound } from 'lucide-react';
+import { Loading } from './components/common.jsx';
 import Home from './pages/Home.jsx';
 import Browse from './pages/Browse.jsx';
 import EquipmentDetail from './pages/EquipmentDetail.jsx';
@@ -26,25 +28,27 @@ function RequireAuth({ children }) {
     return children;
 }
 
-function TabBar() {
+/** The four main places. Bottom tab bar on phones, links in the header on wide screens. */
+function NavLinks({ className }) {
     const { t } = useI18n();
     const { loggedIn } = useAuth();
     const { unread } = useData();
     const { pathname } = useLocation();
-    const tab = (to, icon, key, active, extra) => (
-        <Link to={to} className={active ? 'active' : ''}>
-            <span className="ic">{icon}</span>{t(key)}{extra}
+    const tab = (to, Icon, key, active, extra) => (
+        <Link to={to} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined}>
+            <span className="ic"><Icon size={22} strokeWidth={active ? 2.4 : 2} />{extra}</span>
+            <span className="label">{t(key)}</span>
         </Link>
     );
     return (
-        <nav className="tabbar">
-            {tab('/', '🏠', 'ui.nav.home', pathname === '/')}
-            {tab('/browse', '🔍', 'ui.nav.find', pathname.startsWith('/browse') || pathname.startsWith('/equipment/'))}
-            {tab('/dashboard', '📋', 'ui.nav.bookings', pathname.startsWith('/dashboard'),
+        <nav className={className}>
+            {tab('/', House, 'ui.nav.home', pathname === '/')}
+            {tab('/browse', Search, 'ui.nav.find', pathname.startsWith('/browse') || (pathname.startsWith('/equipment/') && !pathname.endsWith('/edit') && pathname !== '/equipment/new'))}
+            {tab('/dashboard', CalendarDays, 'ui.nav.bookings', pathname.startsWith('/dashboard'),
                 unread > 0 && <span className="badge-dot">{unread > 99 ? '99+' : unread}</span>)}
             {loggedIn
-                ? tab('/profile', '👤', 'ui.nav.me', pathname.startsWith('/profile'))
-                : tab('/login', '👤', 'ui.auth.login', pathname.startsWith('/login') || pathname.startsWith('/register'))}
+                ? tab('/profile', UserRound, 'ui.nav.me', pathname.startsWith('/profile'))
+                : tab('/login', LogIn, 'ui.auth.login', pathname.startsWith('/login') || pathname.startsWith('/register'))}
         </nav>
     );
 }
@@ -83,17 +87,22 @@ export default function App() {
         window.scrollTo(0, 0);
     }, [location.pathname]);
 
-    if (!ready) return <div className="loading">…</div>;
+    if (!ready) return <Loading />;
 
     const current = languages.find((l) => l.code === lang);
     return (
         <>
             <header className="topbar">
-                <Link to="/" className="brand" aria-label="KisanShare">
-                    <img src="/favicon.svg" alt="" width="32" height="32" />
-                    <span>KisanShare</span>
-                </Link>
-                <button type="button" className="lang-btn" onClick={() => pickLanguage()}>🌐 {current?.nativeName}</button>
+                <div className="topbar-inner">
+                    <Link to="/" className="brand" aria-label="KisanShare">
+                        <img src="/favicon.svg" alt="" width="34" height="34" />
+                        <span>KisanShare</span>
+                    </Link>
+                    <NavLinks className="topnav" />
+                    <button type="button" className="lang-btn" onClick={() => pickLanguage()}>
+                        <Globe size={18} /><span>{current?.nativeName}</span>
+                    </button>
+                </div>
             </header>
 
             <main className="main">
@@ -114,15 +123,20 @@ export default function App() {
             </main>
 
             <footer className="footer">
-                <div>{t('ui.footer.made')}</div>
-                <div style={{ marginTop: 6 }}>
-                    <a href="/terms.html">{t('ui.footer.terms')}</a>
-                    <a href="/privacy.html">{t('ui.footer.privacy')}</a>
-                    <Link to="/delete-account">{t('ui.footer.deleteAccount')}</Link>
+                <div className="footer-inner">
+                    <div className="footer-brand">
+                        <img src="/favicon.svg" alt="" width="26" height="26" />
+                        <span><b>KisanShare</b> · {t('ui.footer.made')}</span>
+                    </div>
+                    <div className="footer-links">
+                        <a href="/terms.html">{t('ui.footer.terms')}</a>
+                        <a href="/privacy.html">{t('ui.footer.privacy')}</a>
+                        <Link to="/delete-account">{t('ui.footer.deleteAccount')}</Link>
+                    </div>
                 </div>
             </footer>
 
-            <TabBar />
+            <NavLinks className="tabbar" />
         </>
     );
 }

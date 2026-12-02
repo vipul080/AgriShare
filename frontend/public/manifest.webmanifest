@@ -4,8 +4,8 @@
   "description": "Rent farm machines from farmers near you",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf6ec",
-  "theme_color": "#2f6b3a",
+  "background_color": "#f6f7f4",
+  "theme_color": "#1d6b45",
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]

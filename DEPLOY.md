@@ -70,8 +70,11 @@ Settings → **Deploy keys** (read-only), and clone with `git@github.com:vipul08
 ```
 cp .env.example .env
 openssl rand -base64 36     # run twice: one value for DB_PASSWORD, one for APP_JWT_SECRET
-nano .env                   # set DOMAIN and paste the two values; Ctrl+O, Enter, Ctrl+X to save
+nano .env                   # set DOMAIN and DOCS_DOMAIN, paste the two values; Ctrl+O, Enter, Ctrl+X to save
 ```
+`DOCS_DOMAIN` is a second address that opens the API docs (Swagger UI) directly, e.g.
+`docs.agrishare.duckdns.org`, or `docs.<ip-with-dashes>.sslip.io` with sslip.io. Caddy gets a
+certificate for it too. The docs also stay at `/swagger-ui.html` on the main address.
 
 ### 7. Start everything
 ```
@@ -122,6 +125,7 @@ Farmers' data stays — it lives in Docker volumes, not in the code folder.
 | Variable | Default | Meaning |
 |---|---|---|
 | `DOMAIN` | — | web address Caddy gets a certificate for (Oracle path) |
+| `DOCS_DOMAIN` | — | separate address that opens the API docs (Swagger UI) |
 | `DB_PASSWORD` | — | database password (random) |
 | `APP_JWT_SECRET` | — | signs logins; changing it logs everyone out |
 | `PAYMENTS_MODE` | `mock` | `razorpay` for real payments + `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` |

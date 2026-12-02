@@ -2,18 +2,19 @@ import { useCallback, useState } from 'react';
 import { post } from '../lib/api.js';
 import { useI18n } from '../lib/i18n.jsx';
 import { useUI } from '../lib/ui.jsx';
+import { Check, Info, ShieldCheck, Smartphone } from 'lucide-react';
 
 function MockCheckout({ checkout, description, note, onPay, onClose }) {
     const { t, money } = useI18n();
     const [busy, setBusy] = useState(false);
     return (
         <>
-            <h2>📱 {t('ui.pay.title', { amount: money(checkout.amountPaise / 100) })}</h2>
+            <h2 className="card-title"><Smartphone size={22} />{t('ui.pay.title', { amount: money(checkout.amountPaise / 100) })}</h2>
             <p>{description}</p>
-            {note && <p className="muted small">🔒 {note}</p>}
-            <p className="pill amber">{t('ui.pay.mockNote')}</p>
-            <div className="row" style={{ marginTop: 14 }}>
-                <button className="btn primary" disabled={busy} onClick={() => { setBusy(true); onPay(); }}>✅ {t('ui.pay.payNow')}</button>
+            {note && <p className="note muted"><ShieldCheck size={16} />{note}</p>}
+            <p className="note amber"><Info size={16} />{t('ui.pay.mockNote')}</p>
+            <div className="dialog-actions">
+                <button className="btn primary" disabled={busy} onClick={() => { setBusy(true); onPay(); }}><Check size={18} />{t('ui.pay.payNow')}</button>
                 <button className="btn" onClick={onClose}>{t('ui.common.close')}</button>
             </div>
         </>
@@ -56,7 +57,7 @@ export function usePay() {
                     description,
                     handler: async (resp) => resolve(await verify(resp)),
                     modal: { ondismiss: () => resolve(undefined) },
-                    theme: { color: '#2f6b3a' },
+                    theme: { color: '#1d6b45' },
                 }).open();
             });
         }

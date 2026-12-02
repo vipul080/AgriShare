@@ -6,8 +6,9 @@ import { useI18n } from '../lib/i18n.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { useUI } from '../lib/ui.jsx';
 import { useData } from '../lib/data.jsx';
-import { HOME, ICONS, locate } from '../lib/util.js';
-import { FieldError } from '../components/common.jsx';
+import { categoryPhoto, HOME, locate } from '../lib/util.js';
+import { Camera, Check, FileText, LocateFixed, Pencil, Plus, Save, Trash2 } from 'lucide-react';
+import { FieldError, Loading } from '../components/common.jsx';
 import { BaseMap, FlyTo, OnMapClick } from '../components/maps.jsx';
 
 const EMPTY = { name: '', category: '', pricePerDay: '', description: '', address: '', available: true };
@@ -40,7 +41,7 @@ export default function EquipmentForm() {
         });
     }, [id, ui, user, navigate]);
 
-    if (!form) return <div className="loading">{t('ui.common.loading')}</div>;
+    if (!form) return <Loading />;
     const set = (patch) => setForm((f) => ({ ...f, ...patch }));
 
     const takeMyLocation = async () => {
@@ -71,7 +72,7 @@ export default function EquipmentForm() {
         }
         setBusy(false);
         if (!saved) return;
-        ui.toast(`✅ ${t('ui.form.saved')}`);
+        ui.toast(t('ui.form.saved'));
         navigate(`/equipment/${saved.id}`);
     };
 
@@ -82,35 +83,44 @@ export default function EquipmentForm() {
     };
 
     return (
-        <div className="card" style={{ maxWidth: 720, margin: '0 auto' }}>
-            <h1>{id ? '✏️' : '➕'} {t(id ? 'ui.form.editTitle' : 'ui.form.newTitle')}</h1>
+        <div className="card form-card">
+            <div className="auth-head">
+                <span className="auth-icon">{id ? <Pencil size={24} /> : <Plus size={26} />}</span>
+                <h1>{t(id ? 'ui.form.editTitle' : 'ui.form.newTitle')}</h1>
+            </div>
             <form onSubmit={save} noValidate>
                 <div className="field">
-                    <label>1. {t('ui.form.category')}</label>
-                    <div className="cat-strip" style={{ flexWrap: 'wrap' }}>
+                    <label className="step-label"><span className="n">1</span>{t('ui.form.category')}</label>
+                    <div className="type-pick">
                         {categories.map((c) => (
-                            <label key={c} className={`cat-tile${c === form.category ? ' active' : ''}`}>
-                                <input type="radio" name="category" value={c} checked={c === form.category} onChange={() => set({ category: c })} hidden />
-                                <span className="emoji">{ICONS[c]}</span>{t(`ui.category.${c}`)}
+                            <label key={c} className={`type-option${c === form.category ? ' active' : ''}`}>
+                                <input type="radio" name="category" value={c} checked={c === form.category} onChange={() => set({ category: c })} />
+                                <img src={categoryPhoto(c)} alt="" loading="lazy" />
+                                <span>{t(`ui.category.${c}`)}</span>
+                                {c === form.category && <span className="tick"><Check size={16} /></span>}
                             </label>
                         ))}
                     </div>
                     <FieldError errors={errors} name="category" />
                 </div>
                 <div className="field">
-                    <label htmlFor="name">2. {t('ui.form.name')}</label>
+                    <label htmlFor="name" className="step-label"><span className="n">2</span>{t('ui.form.name')}</label>
                     <input id="name" maxLength={120} value={form.name} placeholder={t('ui.form.namePlaceholder')} onChange={(e) => set({ name: e.target.value })} />
                     <FieldError errors={errors} name="name" />
                 </div>
                 <div className="field">
-                    <label htmlFor="pricePerDay">3. {t('ui.form.price')}</label>
-                    <input id="pricePerDay" type="number" inputMode="numeric" min="1" step="1" placeholder="₹ 1500" value={form.pricePerDay}
-                        onChange={(e) => set({ pricePerDay: e.target.value })} style={{ fontSize: '1.4rem', fontWeight: 700 }} />
+                    <label htmlFor="pricePerDay" className="step-label"><span className="n">3</span>{t('ui.form.price')}</label>
+                    <div className="input-prefix">
+                        <span>₹</span>
+                        <input id="pricePerDay" type="number" inputMode="numeric" min="1" step="1" placeholder="1500" value={form.pricePerDay}
+                            onChange={(e) => set({ pricePerDay: e.target.value })} />
+                    </div>
                     <FieldError errors={errors} name="pricePerDay" />
                 </div>
                 <div className="field">
-                    <label>4. 📍 {t('ui.form.location')} <span className="hint">{t('ui.form.locationHelp')}</span></label>
-                    <button type="button" className="btn primary block" style={{ marginBottom: 8 }} onClick={takeMyLocation}>📍 {t('ui.form.useMyLocation')}</button>
+                    <label className="step-label"><span className="n">4</span>{t('ui.form.location')}</label>
+                    <p className="hint">{t('ui.form.locationHelp')}</p>
+                    <button type="button" className="btn soft block map-btn" onClick={takeMyLocation}><LocateFixed size={18} />{t('ui.form.useMyLocation')}</button>
                     <BaseMap center={point || HOME} zoom={point ? 14 : 10} className="map tall">
                         <OnMapClick onClick={setPoint} />
                         <FlyTo point={zoomTo} zoom={15} />
@@ -118,25 +128,30 @@ export default function EquipmentForm() {
                     </BaseMap>
                 </div>
                 <div className="field">
-                    <label htmlFor="photo">5. 📷 {t('ui.form.photo')}</label>
-                    <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"
-                        onChange={(e) => setPhoto(e.target.files[0] || null)} />
+                    <span className="step-label"><span className="n">5</span>{t('ui.form.photo')}</span>
+                    <label htmlFor="photo" className="file-drop">
+                        <Camera size={26} />
+                        <span>{photo ? photo.name : t('ui.form.photo')}</span>
+                        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"
+                            onChange={(e) => setPhoto(e.target.files[0] || null)} />
+                    </label>
                 </div>
-                <details className="field" open={!!(form.description || form.address)}>
-                    <summary className="muted">📝 {t('ui.form.description')}</summary>
+                <details className="field more" open={!!(form.description || form.address)}>
+                    <summary><FileText size={16} />{t('ui.form.description')}</summary>
                     <div className="field" style={{ marginTop: 8 }}>
                         <label htmlFor="address">{t('ui.form.address')}</label>
                         <input id="address" maxLength={255} value={form.address} onChange={(e) => set({ address: e.target.value })} />
                     </div>
                     <textarea aria-label={t('ui.form.description')} maxLength={2000} value={form.description} onChange={(e) => set({ description: e.target.value })} />
                 </details>
-                <label className="check">
-                    <input type="checkbox" checked={form.available} onChange={(e) => set({ available: e.target.checked })} /> ✅ {t('ui.form.available')}
+                <label className="switch">
+                    <input type="checkbox" checked={form.available} onChange={(e) => set({ available: e.target.checked })} />
+                    <span className="track" /><span>{t('ui.form.available')}</span>
                 </label>
-                <button className="btn primary block" type="submit" disabled={busy} style={{ marginTop: 14, minHeight: 60, fontSize: '1.2rem' }}>
-                    💾 {t('ui.form.save')}
+                <button className="btn primary block lg gap-top" type="submit" disabled={busy}>
+                    <Save size={20} />{t('ui.form.save')}
                 </button>
-                {id && <button className="btn danger block" type="button" style={{ marginTop: 10 }} onClick={remove}>🗑️ {t('ui.form.delete')}</button>}
+                {id && <button className="btn danger block gap-top-sm" type="button" onClick={remove}><Trash2 size={18} />{t('ui.form.delete')}</button>}
             </form>
         </div>
     );

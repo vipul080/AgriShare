@@ -5,7 +5,8 @@ import { useI18n } from '../lib/i18n.jsx';
 import { takeReturnTo, useAuth } from '../lib/auth.jsx';
 import { useUI } from '../lib/ui.jsx';
 import { formData, locate } from '../lib/util.js';
-import { FieldError, PasswordField, RoleChoices } from '../components/common.jsx';
+import { Check, Lock, LogIn, Mail, MapPin, Phone, Sprout, UserPlus, UserRound } from 'lucide-react';
+import { FieldError, IconLabel, PasswordField, RoleChoices } from '../components/common.jsx';
 
 /** After login: store the session, switch to the farmer's saved language, go back where they were. */
 function useSignedIn() {
@@ -32,18 +33,22 @@ export function Login() {
     };
 
     return (
-        <div className="card" style={{ maxWidth: 460, margin: '0 auto' }}>
-            <h1>👤 {t('ui.auth.login')}</h1>
+        <div className="auth-card">
+            <div className="auth-head">
+                <span className="auth-icon"><LogIn size={26} /></span>
+                <h1>{t('ui.auth.login')}</h1>
+            </div>
             <form onSubmit={submit} noValidate>
                 <div className="field">
-                    <label htmlFor="identifier">📱 {t('ui.auth.identifier')}</label>
+                    <IconLabel icon={Phone} htmlFor="identifier">{t('ui.auth.identifier')}</IconLabel>
                     <input id="identifier" name="identifier" inputMode="tel" autoComplete="username" required />
                     <FieldError errors={errors} name="identifier" />
                 </div>
-                <PasswordField id="password" name="password" autoComplete="current-password" label={`🔒 ${t('ui.auth.password')}`} errors={errors} />
-                <button className="btn primary block" type="submit" style={{ minHeight: 56 }}>{t('ui.auth.login')}</button>
+                <PasswordField id="password" name="password" autoComplete="current-password" icon={Lock} label={t('ui.auth.password')} errors={errors} />
+                <button className="btn primary block lg" type="submit"><LogIn size={20} />{t('ui.auth.login')}</button>
             </form>
-            <Link className="btn block" to="/register" style={{ marginTop: 14 }}>✨ {t('ui.auth.noAccount')}</Link>
+            <div className="divider" />
+            <Link className="btn block" to="/register"><UserPlus size={18} />{t('ui.auth.noAccount')}</Link>
         </div>
     );
 }
@@ -70,29 +75,33 @@ export function Register() {
     };
 
     return (
-        <div className="card" style={{ maxWidth: 520, margin: '0 auto' }}>
-            <h1>✨ {t('ui.auth.register')}</h1>
+        <div className="auth-card wide">
+            <div className="auth-head">
+                <span className="auth-icon"><Sprout size={26} /></span>
+                <h1>{t('ui.auth.register')}</h1>
+            </div>
             <form onSubmit={submit} noValidate>
                 <div className="field">
-                    <label htmlFor="name">👤 {t('ui.auth.name')}</label>
+                    <IconLabel icon={UserRound} htmlFor="name">{t('ui.auth.name')}</IconLabel>
                     <input id="name" name="name" autoComplete="name" required />
                     <FieldError errors={errors} name="name" />
                 </div>
                 <div className="field">
-                    <label htmlFor="phone">📱 {t('ui.auth.phone')}</label>
+                    <IconLabel icon={Phone} htmlFor="phone">{t('ui.auth.phone')}</IconLabel>
                     <input id="phone" name="phone" type="tel" inputMode="numeric" maxLength={10} autoComplete="tel-national" placeholder="98765 43210" required />
                     <div className="hint">{t('ui.auth.whyPhone')}</div>
                     <FieldError errors={errors} name="phone" />
                 </div>
-                <PasswordField id="password" name="password" autoComplete="new-password" errors={errors}
-                    label={<>🔒 {t('ui.auth.password')} <span className="hint">{t('ui.auth.passwordHint')}</span></>} />
+                <PasswordField id="password" name="password" autoComplete="new-password" errors={errors} icon={Lock}
+                    label={<>{t('ui.auth.password')} <span className="hint">{t('ui.auth.passwordHint')}</span></>} />
                 <RoleChoices value={role} onChange={setRole} />
                 <div className="field">
-                    <button type="button" className="btn block" onClick={shareLocation}>📍 {t('ui.auth.shareLocation')}</button>
-                    {coords && <div className="hint">✅ {t('ui.auth.locationSet')}</div>}
+                    <button type="button" className={`btn block${coords ? ' done' : ''}`} onClick={shareLocation}>
+                        {coords ? <Check size={18} /> : <MapPin size={18} />}{t(coords ? 'ui.auth.locationSet' : 'ui.auth.shareLocation')}
+                    </button>
                 </div>
-                <details className="field">
-                    <summary className="muted">✉️ {t('ui.auth.email')}</summary>
+                <details className="field more">
+                    <summary><Mail size={16} />{t('ui.auth.email')}</summary>
                     <input id="email" name="email" type="email" autoComplete="email" aria-label={t('ui.auth.email')} style={{ marginTop: 8 }} />
                     <FieldError errors={errors} name="email" />
                 </details>
@@ -100,9 +109,10 @@ export function Register() {
                     {t('ui.auth.agree')} <a href="/terms.html" target="_blank" rel="noopener">{t('ui.footer.terms')}</a> ·{' '}
                     <a href="/privacy.html" target="_blank" rel="noopener">{t('ui.footer.privacy')}</a>
                 </p>
-                <button className="btn primary block" type="submit" style={{ minHeight: 56 }}>✅ {t('ui.auth.register')}</button>
+                <button className="btn primary block lg" type="submit"><Check size={20} />{t('ui.auth.register')}</button>
             </form>
-            <Link className="btn block" to="/login" style={{ marginTop: 14 }}>{t('ui.auth.haveAccount')}</Link>
+            <div className="divider" />
+            <Link className="btn block" to="/login"><LogIn size={18} />{t('ui.auth.haveAccount')}</Link>
         </div>
     );
 }

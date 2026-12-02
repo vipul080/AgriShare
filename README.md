@@ -7,6 +7,21 @@ otherwise stand idle.
 Built as the technical project behind a Tata Young Social Innovators submission
 (Agriculture sector — equipment sharing).
 
+## Live demo
+
+| | |
+|---|---|
+| **Web app** | https://129-225-64-168.sslip.io |
+| **API docs (Swagger UI)** | https://docs.129-225-64-168.sslip.io |
+
+Demo accounts: phone `5000000001` to `5000000006`, password `demo1234`. Payments run in demo
+mode, so no real money moves. The data is sample data around Paonta Sahib, Himachal Pradesh.
+In the API docs, call `POST /api/auth/login`, copy the `token`, press **Authorize** and paste it
+to try the protected endpoints.
+
+Hosted for free on an Oracle Cloud Always Free server (Docker Compose: PostgreSQL, Spring Boot,
+Caddy with automatic HTTPS).
+
 ## What it does
 
 - **Find machines nearby** — radius search (5–50 km) on a map or list, picture tiles per machine type.
@@ -18,8 +33,8 @@ Built as the technical project behind a Tata Young Social Innovators submission
 - **Trust** — two-way ratings after every completed rental.
 - **In the farmer's language** — English, हिन्दी, ਪੰਜਾਬੀ, मराठी, ગુજરાતી, বাংলা, தமிழ், తెలుగు, ಕನ್ನಡ;
   errors, notifications and push messages included.
-- **For people who read little** — icon-first screens, big touch targets, colour-coded statuses
-  with one plain sentence, and a 🔊 button that reads screens aloud.
+- **For people who read little** — photo and icon-first screens, big touch targets, colour-coded
+  statuses with one plain sentence, and a Listen button that reads screens aloud.
 - **Play Store ready** — in-app and web account deletion, public privacy policy.
 
 ## How it compares
@@ -34,7 +49,7 @@ with no fee on cash, and an interface built for low literacy in nine Indian lang
 - Java 17, Spring Boot 3.3, Spring Security + JWT
 - PostgreSQL 16 with `cube`/`earthdistance` for radius search, Flyway migrations
 - Razorpay (orders with manual capture) behind a `PaymentGateway` interface with a mock for demos
-- Web UI: React 18 + React Router (Vite), react-leaflet + OpenStreetMap, Noto fonts
+- Web UI: React 18 + React Router (Vite), Lucide icons, react-leaflet + OpenStreetMap, Noto fonts
 - JUnit 5 + Mockito
 - Docker, Caddy (automatic HTTPS) for self-hosting
 
@@ -65,7 +80,7 @@ PORT=8081 mvn spring-boot:run                # if 8080 is taken
 APP_DEMO_DATA=true mvn spring-boot:run       # empty DB: adds 6 sample farmers, password demo1234
 ```
 
-API docs: `/swagger-ui.html`. Payments run in `mock` mode (no real money) unless
+API docs: `/swagger-ui.html` (log in through `/api/auth/login`, then press Authorize). Payments run in `mock` mode (no real money) unless
 `PAYMENTS_MODE=razorpay` with `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` set.
 
 ### The web app (React)
@@ -90,7 +105,7 @@ Both levers are **off by default** and switched on with settings (see `applicati
 
 | Setting | What it does |
 |---|---|
-| `BOOST_ENABLED=true`, `BOOST_PRICE`, `BOOST_DAYS` | Owners may pay (e.g. ₹49 for 7 days) to show a machine first in nearby searches with a ⭐ Featured badge. Optional; renters are never charged. |
+| `BOOST_ENABLED=true`, `BOOST_PRICE`, `BOOST_DAYS` | Owners may pay (e.g. ₹49 for 7 days) to show a machine first in nearby searches with a Featured badge. Optional; renters are never charged. |
 | `ONLINE_FEE_PERCENT`, `ONLINE_FEE_CAP` | Small service fee on **online** payments only (e.g. 2%, max ₹20), shown before paying. Cash bookings stay free; owners receive their full rent. |
 
 ## Architecture

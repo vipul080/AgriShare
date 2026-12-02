@@ -52,7 +52,7 @@ export function UIProvider({ children }) {
     const confirm = useCallback((message, okKey, danger = false) => dialog((close) => (
         <>
             <h2>{message}</h2>
-            <div className="row" style={{ marginTop: 16 }}>
+            <div className="dialog-actions">
                 <button className={`btn ${danger ? 'danger solid' : 'primary'}`} onClick={() => close(true)}>{t(okKey || 'ui.common.yes')}</button>
                 <button className="btn" onClick={() => close(false)}>{t('ui.common.no')}</button>
             </div>

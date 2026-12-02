@@ -1,5 +1,14 @@
-# Caddy gets and renews the Let's Encrypt HTTPS certificate for $DOMAIN by itself.
+# Caddy gets and renews the Let's Encrypt HTTPS certificates for both addresses by itself.
+
+# The app
 {$DOMAIN} {
 	encode gzip
+	reverse_proxy app:8080
+}
+
+# The API docs on their own address (Swagger UI of the same backend)
+{$DOCS_DOMAIN} {
+	encode gzip
+	redir / /swagger-ui.html
 	reverse_proxy app:8080
 }

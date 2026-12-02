@@ -3,6 +3,7 @@ import { get, put } from '../lib/api.js';
 import { useI18n } from '../lib/i18n.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { useUI } from '../lib/ui.jsx';
+import { Check, Languages } from 'lucide-react';
 
 /** Big script tiles: the farmer recognises their own script, no English needed. */
 function LanguagePicker({ close }) {
@@ -19,11 +20,12 @@ function LanguagePicker({ close }) {
     };
     return (
         <>
-            <h2 className="center">🌐</h2>
+            <div className="lang-head"><span className="auth-icon"><Languages size={26} /></span></div>
             <div className="lang-grid">
                 {languages.map((l) => (
                     <button type="button" key={l.code} className={`lang-tile${l.code === lang ? ' active' : ''}`} onClick={() => choose(l.code)}>
-                        {l.nativeName}
+                        <span>{l.nativeName}</span>
+                        {l.code === lang && <Check size={18} />}
                     </button>
                 ))}
             </div>
