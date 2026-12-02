@@ -1,9 +1,11 @@
-# ---- build: compile and run the unit tests ----
+# ---- build: React app + Spring Boot jar, running the unit tests ----
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline
+COPY frontend ./frontend
 COPY src ./src
+# also builds the React app (frontend-maven-plugin downloads its own Node)
 RUN mvn -q -B package
 
 # ---- run: small JRE image, non-root user ----

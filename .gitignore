@@ -9,3 +9,7 @@ target/
 .env
 uploads/
 backups/
+
+# React app: dependencies, and the build output that Maven regenerates into Spring's static folder
+frontend/node_modules/
+src/main/resources/static/

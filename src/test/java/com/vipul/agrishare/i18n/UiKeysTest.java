@@ -24,8 +24,8 @@ class UiKeysTest {
     void everyUiKeyUsedInJavascriptIsTranslated() throws IOException {
         Set<String> bundle = MessagesConsistencyTest.keys("messages.properties");
         Set<String> used = new TreeSet<>();
-        try (Stream<Path> files = Files.walk(Path.of("src/main/resources/static/js"))) {
-            for (Path file : files.filter(p -> p.toString().endsWith(".js")).toList()) {
+        try (Stream<Path> files = Files.walk(Path.of("frontend/src"))) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".js") || p.toString().endsWith(".jsx")).toList()) {
                 Matcher m = KEY.matcher(Files.readString(file, StandardCharsets.UTF_8));
                 while (m.find()) {
                     used.add(m.group(1));

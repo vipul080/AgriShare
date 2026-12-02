@@ -32,7 +32,7 @@ public class SecurityConfig {
     /** Web UI shell + static assets + docs. The UI itself calls the API with a Bearer token. */
     private static final String[] PUBLIC_ROUTES = {
             "/", "/index.html", "/privacy.html", "/terms.html", "/favicon.svg", "/manifest.webmanifest",
-            "/css/**", "/js/**", "/img/**", "/uploads/**",
+            "/assets/**", "/css/**", "/img/**", "/uploads/**",
             "/api/auth/**",
             "/api/i18n/**",
             "/api/stats/**",

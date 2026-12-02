@@ -34,7 +34,7 @@ with no fee on cash, and an interface built for low literacy in nine Indian lang
 - Java 17, Spring Boot 3.3, Spring Security + JWT
 - PostgreSQL 16 with `cube`/`earthdistance` for radius search, Flyway migrations
 - Razorpay (orders with manual capture) behind a `PaymentGateway` interface with a mock for demos
-- Web UI: vanilla JavaScript modules, no build step, Leaflet + OpenStreetMap, Noto fonts
+- Web UI: React 18 + React Router (Vite), react-leaflet + OpenStreetMap, Noto fonts
 - JUnit 5 + Mockito
 - Docker, Caddy (automatic HTTPS) for self-hosting
 
@@ -67,6 +67,20 @@ APP_DEMO_DATA=true mvn spring-boot:run       # empty DB: adds 6 sample farmers, 
 
 API docs: `/swagger-ui.html`. Payments run in `mock` mode (no real money) unless
 `PAYMENTS_MODE=razorpay` with `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` set.
+
+### The web app (React)
+
+The UI lives in [`frontend/`](frontend). `mvn package` builds it automatically (Maven downloads
+its own Node) into `src/main/resources/static`, so the jar serves it; that folder is generated
+and not committed. Add `-DskipFrontend` to skip the React build for backend-only work.
+
+While working on the UI, run the backend on port 8081 and the Vite dev server with hot reload:
+
+```bash
+cd frontend
+npm install
+npm run dev                                  # http://localhost:5173, API calls go to :8081
+```
 
 Putting it online: see [DEPLOY.md](DEPLOY.md) (free Oracle Cloud server, or Render).
 

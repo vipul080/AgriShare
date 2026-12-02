@@ -1,7 +1,11 @@
-import { currentLang } from './i18n.js';
+// JSON client for the Spring Boot API. Error messages arrive already translated,
+// because every request carries the farmer's language in Accept-Language.
 
 const TOKEN_KEY = 'agrishare.token';
 const USER_KEY = 'agrishare.user';
+
+let apiLang = 'en';
+export const setApiLang = (lang) => { apiLang = lang; };
 
 export class ApiError extends Error {
     constructor(status, body) {
@@ -25,12 +29,11 @@ export const session = {
     get user() {
         try { return JSON.parse(read(USER_KEY) || 'null'); } catch { return null; }
     },
-    get loggedIn() { return !!read(TOKEN_KEY); },
     save(auth) {
         write(TOKEN_KEY, auth.token);
         write(USER_KEY, JSON.stringify({ id: auth.userId, name: auth.name, preferredLanguage: auth.preferredLanguage }));
     },
-    updateUser(patch) {
+    update(patch) {
         write(USER_KEY, JSON.stringify({ ...(this.user || {}), ...patch }));
     },
     clear() {
@@ -39,9 +42,8 @@ export const session = {
     },
 };
 
-/** JSON API call. Errors come back already translated (Accept-Language). */
 export async function api(method, path, body) {
-    const headers = { 'Accept-Language': currentLang() };
+    const headers = { 'Accept-Language': apiLang };
     const options = { method, headers };
     if (session.token) headers.Authorization = `Bearer ${session.token}`;
     if (body instanceof FormData) {
@@ -55,11 +57,11 @@ export async function api(method, path, body) {
     try {
         res = await fetch(path, options);
     } catch {
-        throw new ApiError(0, { message: navigator.onLine ? null : 'offline', code: 'offline' });
+        throw new ApiError(0, { code: 'offline' });
     }
 
     if (res.status === 401 && session.token) {
-        session.clear(); // expired or deleted account
+        session.clear(); // expired login or deleted account
         window.dispatchEvent(new Event('agrishare:logout'));
     }
     const text = await res.text();
