@@ -6,7 +6,8 @@ import { rememberReturnTo, useAuth } from './lib/auth.jsx';
 import { useUI } from './lib/ui.jsx';
 import { useData } from './lib/data.jsx';
 import { stopSpeaking } from './lib/util.js';
-import { CalendarDays, Globe, House, LogIn, Search, UserRound } from 'lucide-react';
+import { CalendarDays, Globe, House, LogIn, Moon, Search, Sun, UserRound } from 'lucide-react';
+import { useTheme } from './lib/theme.js';
 import { Loading } from './components/common.jsx';
 import Home from './pages/Home.jsx';
 import Browse from './pages/Browse.jsx';
@@ -55,6 +56,7 @@ function NavLinks({ className }) {
 
 export default function App() {
     const { ready, setLang, languages, lang, t } = useI18n();
+    const [theme, toggleTheme] = useTheme();
     const ui = useUI();
     const navigate = useNavigate();
     const location = useLocation();
@@ -101,6 +103,11 @@ export default function App() {
                     <NavLinks className="topnav" />
                     <button type="button" className="lang-btn" onClick={() => pickLanguage()}>
                         <Globe size={18} /><span>{current?.nativeName}</span>
+                    </button>
+                    <button type="button" className="theme-btn" onClick={toggleTheme}
+                            aria-label={t(theme === 'dark' ? 'ui.theme.light' : 'ui.theme.dark')}
+                            title={t(theme === 'dark' ? 'ui.theme.light' : 'ui.theme.dark')}>
+                        {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
                     </button>
                 </div>
             </header>
