@@ -7,21 +7,6 @@ otherwise stand idle.
 Built as the technical project behind a Tata Young Social Innovators submission
 (Agriculture sector — equipment sharing).
 
-## Live demo
-
-| | |
-|---|---|
-| **Web app** | https://129-225-64-168.sslip.io |
-| **API docs (Swagger UI)** | https://docs.129-225-64-168.sslip.io |
-
-Demo accounts: phone `5000000001` to `5000000006`, password `demo1234`. Payments run in demo
-mode, so no real money moves. The data is sample data around Paonta Sahib, Himachal Pradesh.
-In the API docs, call `POST /api/auth/login`, copy the `token`, press **Authorize** and paste it
-to try the protected endpoints.
-
-Hosted for free on an Oracle Cloud Always Free server (Docker Compose: PostgreSQL, Spring Boot,
-Caddy with automatic HTTPS).
-
 ## What it does
 
 - **Find machines nearby** — radius search (5–50 km) on a map or list, picture tiles per machine type.
